@@ -27,10 +27,10 @@ router.get('/', async (req, res) => {
       queryParams.push(categoryId);
     }
     if (featured === 'true') {
-      conditions.push('p.featured = 1');
+      conditions.push('p.featured = true');
     }
     if (bestSeller === 'true') {
-      conditions.push('p.best_seller = 1');
+      conditions.push('p.best_seller = true');
     }
 
     if (conditions.length > 0) {
@@ -64,7 +64,7 @@ router.post('/', upload.array('images', 6), async (req, res) => {
 
   if (!name || !categoryId) return res.status(400).json({ error: 'Missing required fields' });
 
-  const toFlag = (v) => (v === 'true' || v === true) ? 1 : 0;
+  const toFlag = (v) => (v === 'true' || v === true);
 
   try {
     await db.query(
