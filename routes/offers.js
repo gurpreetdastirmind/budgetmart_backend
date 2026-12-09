@@ -1,10 +1,10 @@
+// backend/routes/offers.js
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const multer = require('multer');
 const path = require('path');
 
-// Setup multer for banner image upload
 const storage = multer.diskStorage({
   destination: (req, file, cb) => { cb(null, 'uploads/'); },
   filename: (req, file, cb) => { cb(null, Date.now() + path.extname(file.originalname)); }
@@ -14,17 +14,23 @@ const upload = multer({ storage: storage });
 // GET all offers & coupons
 router.get('/', async (req, res) => {
   try {
-    const [offers] = await db.query('SELECT * FROM offers ORDER BY id DESC LIMIT 1'); // Get latest banner
+    // Get latest banner
+    const [banners] = await db.query('SELECT * FROM offers ORDER BY id DESC LIMIT 1'); 
+    // Get all coupons
     const [coupons] = await db.query('SELECT * FROM coupons ORDER BY id DESC');
-    res.json({ banner: offers[0] || null, coupons });
+    
+    res.json({ 
+      banner: banners[0] || null, 
+      coupons: coupons 
+    });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-// POST new offer banner
+// POST new banner
 router.post('/banner', upload.single('banner_image'), async (req, res) => {
-  const { title, subtitle, bg_color, button_text } = req.body;
+  const { title, subtitle, bg_color, button_text, imageUrl } = req.body;
   const host = req.get('host');
-  const banner_image = req.file ? `http://${host}/uploads/${req.file.filename}` : req.body.imageUrl;
+  const banner_image = req.file ? `http://${host}/uploads/${req.file.filename}` : imageUrl;
 
   try {
     await db.query(
@@ -37,11 +43,11 @@ router.post('/banner', upload.single('banner_image'), async (req, res) => {
 
 // POST new coupon
 router.post('/coupon', async (req, res) => {
-  const { code, description, icon, color, icon_color } = req.body;
+  const { code, description, min_cart, expiry } = req.body;
   try {
     await db.query(
-      'INSERT INTO coupons (code, description, icon, color, icon_color) VALUES (?,?,?,?,?)',
-      [code, description, icon, color, icon_color]
+      'INSERT INTO coupons (code, description, min_cart, expiry) VALUES (?,?,?,?)',
+      [code, description, min_cart || '₹0', expiry || 'No Expiry']
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }

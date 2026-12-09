@@ -49,7 +49,7 @@ router.get('/', async (req, res) => {
 
 // POST: create product with featured + best_seller flags
 router.post('/', upload.array('images', 6), async (req, res) => {
-  const { name, price, mrp, unit, categoryId, stock, description, tags, imageUrl, variants, featured, bestSeller } = req.body;
+  const { name, price, mrp, unit, categoryId, stock, description, tags, imageUrl, variants, featured, bestSeller,couponCode  } = req.body;
   const host = req.get('host');
 
   let imageUrls = [];
@@ -64,12 +64,12 @@ router.post('/', upload.array('images', 6), async (req, res) => {
 
   if (!name || !categoryId) return res.status(400).json({ error: 'Missing required fields' });
 
-  const toFlag = (v) => (v === 'true' || v === true);
+  const toFlag = (v) => (v === 'true' || v === true || v === 1 || v === '1');
 
   try {
     await db.query(
-      'INSERT INTO products (name, price, mrp, unit, image, images, category_id, stock, description, tags, variants, featured, best_seller) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-      [name, price || 0, mrp || 0, unit || '1pc', mainImage, imagesJson, categoryId, stock || 100, description || '', tags || '', variants || '[]', toFlag(featured), toFlag(bestSeller)]
+      'INSERT INTO products (name, price, mrp, unit, image, images, category_id, stock, description, tags, variants, featured, best_seller, coupon_code) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+       [name, price || 0, mrp || 0, unit || '1pc', mainImage, imagesJson, categoryId, stock || 100, description || '', tags || '', variants || '[]', toFlag(featured), toFlag(bestSeller), couponCode || null]
     );
     res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }

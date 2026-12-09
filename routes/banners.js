@@ -33,4 +33,40 @@ router.post('/', upload.single('image'), async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+router.delete('/:id', async (req, res) => {
+  try {
+    await db.query('DELETE FROM banners WHERE id = ?', [req.params.id]);
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.post('/', async (req, res) => {
+  const { title, subtitle, imageUrl, bg_color } = req.body;
+  
+  // Use the provided URL or fall back to null
+  const image_url = imageUrl || null; 
+
+  try {
+    await db.query(
+      'INSERT INTO banners (title, subtitle, image_url, bg_color) VALUES (?,?,?,?)',
+      [title, subtitle, image_url, bg_color || '#1565C0']
+    );
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+router.put('/:id', async (req, res) => {
+  const { title, subtitle, imageUrl, bg_color } = req.body;
+  try {
+    await db.query(
+      'UPDATE banners SET title=?, subtitle=?, image_url=?, bg_color=? WHERE id=?',
+      [title, subtitle, imageUrl, bg_color, req.params.id]
+    );
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+
 module.exports = router;
